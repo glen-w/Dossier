@@ -61,4 +61,4 @@ See [roadmap](roadmap.md). 1.0 is the second-machine tag. Later waves cover one 
 
 ## Tests
 
-`uv run pytest` uses synthetic rows only. It includes property tests, the golden eval, renderer read-back tests, and docs-drift tests that fail when a command or `DOSSIER_*` variable is undocumented. CI also installs the built wheel in a clean environment. Fixtures live in `tests/fixtures/`. Do not add real mail, dumps, or PDFs to the tree. `make prove` is local-only against sources on disk.
+`uv run pytest` uses synthetic rows only. It includes property tests, the golden eval, renderer read-back tests, and docs-drift tests that fail when a command or `DOSSIER_*` variable is undocumented. CI is a basic smoke (`uv sync`, FTS5, `check_gitignore.py`, `dossier doctor`). Fuller gates return later on the roadmap. Fixtures live in `tests/fixtures/`. Do not add real mail, dumps, or PDFs to the tree. `make prove` is local-only against sources on disk.

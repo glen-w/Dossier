@@ -82,13 +82,13 @@ Package 0.12, included in the 1.0 tag.
 - `dossier drift` reports stale cards, exact duplicate sentences, and URIs missed by the latest full walk of employer, notes, applications, git, or ics. `drop-record` removes one record only when no approved card cites it.
 - `backup` verifies the copy. `restore` checks, and `--replace` swaps only after saving the live locker. `import` skips a card the locker cannot still carry.
 - `match --postings` lists requirements that are gaps in two or more of up to 20 files.
-- A workbench job left `queued` or `running` is shown as interrupted on the next start. `scripts/release/second_machine.sh` migrates a v2 fixture, checks a backup, and runs drift. CI runs that script.
+- A workbench job left `queued` or `running` is shown as interrupted on the next start. `scripts/release/second_machine.sh` migrates a v2 fixture, checks a backup, and runs drift. The script stays local until CI depth returns.
 
 ### 1.0 — Second machine
 
 The loop from the README on a machine that is not this locker, including a thin install with no warehouse. Install with `uv`, `doctor`, enable only adapters they have, then ingest → extract → approve → defend → ask → packet. Brief, tailor, match, and referees stay optional. `[web]` stays optional. The CLI finishes without the workbench.
 
-`scripts/release/second_machine.sh` is the synthetic form: span cap, renderer read-back, `dossier eval --retrieval` with the provider off, a v2 migrate, backup, restore check, and drift. CI runs it. `doctor` on a default config prints `egress: no`. `python3 scripts/release/check_gitignore.py` is the push gate.
+`scripts/release/second_machine.sh` is the synthetic form: span cap, renderer read-back, `dossier eval --retrieval` with the provider off, a v2 migrate, backup, restore check, and drift. Run it locally; CI is smoke-only until the later CI-depth wave. `doctor` on a default config prints `egress: no`. `python3 scripts/release/check_gitignore.py` is the push gate.
 
 A warehouse `make prove` on a real locker stays a human step. The ledger stays under the data directory.
 
@@ -167,6 +167,16 @@ A witness is a name copied from the cited record at `defend` time: another autho
 **Done when.** A redacted packet fixture has quotes and titles and no `://` URI. Its fixed line says it cannot be checked elsewhere. `doctor`’s first line names the directory. An export from a newer generation is refused by `import`, and the destination locker is left untouched.
 
 **Holds.** Redaction is not a signature, not a share link, and not a sync. There is no account and no second search product. The full locker does not leave the machine as part of this wave.
+
+### Later — CI depth
+
+**Pressure.** CI is a basic smoke: sync, FTS5, gitignore shape, and `doctor`. Local gates still catch ruff, mypy, the synthetic suite, the clean-wheel path, and `second_machine.sh`. A regression that only shows up in those gates can land on `main` until someone runs them by hand.
+
+**Ships.** CI grows back toward the local gates without becoming a real-locker prove: ruff, mypy, synthetic `pytest` (one interpreter is enough at first), wheel install in a clean env, `dossier eval --retrieval` with the provider off, and `scripts/release/second_machine.sh`. A Python matrix and `pip-audit` may return once the smoke stays green.
+
+**Done when.** A synthetic failure that the local suite catches also fails the workflow. The smoke steps stay. `make prove` on a real locker stays human and off git.
+
+**Holds.** Personal corpus, dumps, and PDFs stay out of CI. The workflow does not call a remote LLM. It does not reopen Twenty writes or Sent Mail walks.
 
 ## Asked, and held
 

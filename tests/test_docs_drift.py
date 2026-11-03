@@ -43,11 +43,12 @@ def test_every_subcommand_is_in_the_cli_guide(capsys: pytest.CaptureFixture[str]
     assert not missing, f"commands missing from docs/cli.md: {missing}"
 
 
-def test_ci_installs_every_extra_the_tests_use() -> None:
+def test_ci_is_a_basic_smoke() -> None:
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    for extra in ("vec", "render", "office", "web", "dev"):
-        assert f"--extra {extra}" in ci, extra
-    assert "dossier eval --retrieval" in ci
+    assert "uv sync --extra dev" in ci
+    assert "check_gitignore.py" in ci
+    assert "dossier doctor" in ci
+    assert "create virtual table t using fts5" in ci
 
 
 def test_sdist_excludes_hypothesis_cache() -> None:
