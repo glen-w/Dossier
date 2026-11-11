@@ -4,6 +4,7 @@
 <p class="lede">{{ blurbs.match }} Requirements stay in spec order. Up to five quotes each.</p>
 
 <form method="post" action="/match/run">
+  {% include "partials/csrf_input.html" %}
   <label class="field">Job spec
     <textarea class="match-spec" name="spec" required placeholder="Paste the job spec. Bullets become requirements.">{{ spec_text }}</textarea>
   </label>

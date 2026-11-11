@@ -9,6 +9,7 @@
 {% endif %}
 
 <form method="post" action="/settings/lists">
+  {% include "partials/csrf_input.html" %}
   {% for section, rows in groups %}
   <div class="card">
     <h3>{{ section }}</h3>

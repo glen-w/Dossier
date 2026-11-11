@@ -8,6 +8,7 @@
 {% endif %}
 
 <form method="post" action="/settings/save">
+  {% include "partials/csrf_input.html" %}
   <div class="card">
     <h3>{{ label('effort') }}</h3>
     <p class="meta">{{ blurbs.effort }}</p>
@@ -93,11 +94,13 @@
         <td class="meta">{{ p.description }}</td>
         <td>
           <form method="post" action="/settings/profile/activate" style="display:inline">
+            {% include "partials/csrf_input.html" %}
             <input type="hidden" name="name" value="{{ p.name }}">
             <button type="submit">Activate</button>
           </form>
           {% if not p.is_virtual %}
           <form method="post" action="/settings/profile/delete" style="display:inline" onsubmit="return confirm('Delete profile {{ p.name }}?');">
+            {% include "partials/csrf_input.html" %}
             <input type="hidden" name="name" value="{{ p.name }}">
             <button class="warn" type="submit">Delete</button>
           </form>
@@ -109,6 +112,7 @@
   </table>
 
   <form class="row" method="post" action="/settings/profile/save" style="margin-top:12px">
+    {% include "partials/csrf_input.html" %}
     <label class="field">Save current as
       <input name="name" required pattern="[a-z0-9][a-z0-9_-]*" placeholder="quick">
     </label>

@@ -125,19 +125,38 @@
   });
 
   document.addEventListener("DOMContentLoaded", function () {
+    if (window.htmx) {
+      htmx.config.withCredentials = true;
+    }
     var root = document.body;
     var jobId = root.getAttribute("data-job-id");
     if (jobId) connectJob(jobId);
     var meta = document.querySelector('meta[name="csrf-token"]');
     var token = meta ? meta.getAttribute("content") : "";
+    function csrfField(form) {
+      var field = form.querySelector("input[name=csrf_token]");
+      if (!field) {
+        field = document.createElement("input");
+        field.type = "hidden";
+        field.name = "csrf_token";
+        form.appendChild(field);
+      }
+      return field;
+    }
+  document.addEventListener(
+    "submit",
+    function (ev) {
+      var form = ev.target;
+      if (!form || form.method.toLowerCase() !== "post") return;
+      var meta = document.querySelector('meta[name="csrf-token"]');
+      var token = meta ? meta.getAttribute("content") : "";
+      if (token) csrfField(form).value = token;
+    },
+    true
+  );
     if (token) {
       document.querySelectorAll("form[method='post'], form[method='POST']").forEach(function (form) {
-        if (form.querySelector("input[name=csrf_token]")) return;
-        var input = document.createElement("input");
-        input.type = "hidden";
-        input.name = "csrf_token";
-        input.value = token;
-        form.appendChild(input);
+        csrfField(form).value = token;
       });
     }
   });

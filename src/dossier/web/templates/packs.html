@@ -17,6 +17,7 @@
 </form>
 
 <form method="post" action="/settings/packs/save">
+  {% include "partials/csrf_input.html" %}
   <div class="row">
     <label class="field">Name
       <input name="name" value="{{ '' if pack_name == 'career' else pack_name }}" required placeholder="short">
@@ -30,6 +31,7 @@
 
 {% if pack_name != 'career' %}
 <form method="post" action="/settings/packs/delete" onsubmit="return confirm('Delete pack {{ pack_name }}?');">
+  {% include "partials/csrf_input.html" %}
   <input type="hidden" name="name" value="{{ pack_name }}">
   <button class="warn" type="submit">Delete</button>
 </form>

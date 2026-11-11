@@ -77,6 +77,7 @@ BLURBS = {
 # Query-string err= keys → human lines (unknown keys pass through).
 ERR = {
     "busy": "The locker is busy with another job.",
+    "csrf": "Session token mismatch. Hard-refresh the page and try again.",
     "empty": "Ask needs a non-empty question.",
     "limit": "Limit must be a positive integer.",
     "year range": "Year from must be less than or equal to year to.",

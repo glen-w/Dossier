@@ -3,6 +3,7 @@
 <h1>{{ label('brief') }}</h1>
 <p class="lede">Answer a question pack into data/briefs, then read it here. A pack is questions, not a prompt.</p>
 <form method="post" action="/brief/run">
+  {% include "partials/csrf_input.html" %}
   {% include "partials/request_scope.html" %}
   <div class="row">
     <label class="field">Pack

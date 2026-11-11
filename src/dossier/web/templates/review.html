@@ -81,6 +81,7 @@
 
 {% if source and not busy and view == 'list' %}
 <form class="row" method="post" action="/review/act" onsubmit="return confirm('Apply to matching pending cards?');">
+  {% include "partials/csrf_input.html" %}
   <input type="hidden" name="action" value="approve">
   <input type="hidden" name="source" value="{{ source }}">
   <input type="hidden" name="lens" value="{{ lens }}">
@@ -94,6 +95,7 @@
   <button class="primary" type="submit">Approve matching</button>
 </form>
 <form class="row" method="post" action="/review/act" onsubmit="return confirm('Refuse matching pending cards?');">
+  {% include "partials/csrf_input.html" %}
   <input type="hidden" name="action" value="refuse">
   <input type="hidden" name="source" value="{{ source }}">
   <input type="hidden" name="lens" value="{{ lens }}">
@@ -127,6 +129,7 @@
 
 {% if view == 'list' and cards.cards and not busy %}
 <form id="bulk" class="row" method="post" action="/review/act" data-bulk>
+  {% include "partials/csrf_input.html" %}
   <input type="hidden" name="status" value="{{ status }}">
   <input type="hidden" name="source" value="{{ source }}">
   <input type="hidden" name="lens" value="{{ lens }}">
@@ -176,6 +179,7 @@
   <div class="actions">
     {% if card.status == 'pending' %}
     <form method="post" action="/review/act">
+      {% include "partials/csrf_input.html" %}
       <input type="hidden" name="action" value="approve">
       <input type="hidden" name="ids" value="{{ card.id }}">
       <input type="hidden" name="status" value="{{ status }}">
@@ -194,6 +198,7 @@
       <button class="primary" type="submit" {% if view == 'queue' %}data-key="a"{% endif %}>Approve</button>
     </form>
     <form method="post" action="/review/act">
+      {% include "partials/csrf_input.html" %}
       <input type="hidden" name="action" value="refuse">
       <input type="hidden" name="ids" value="{{ card.id }}">
       <input type="hidden" name="status" value="{{ status }}">
@@ -212,6 +217,7 @@
       <button class="warn" type="submit" {% if view == 'queue' %}data-key="r"{% endif %}>Refuse</button>
     </form>
     <form method="post" action="/review/act">
+      {% include "partials/csrf_input.html" %}
       <input type="hidden" name="action" value="defend">
       <input type="hidden" name="ids" value="{{ card.id }}">
       <input type="hidden" name="status" value="{{ status }}">
@@ -232,6 +238,7 @@
     {% else %}
     {% if card.status == 'approved' %}
     <form method="post" action="/review/act">
+      {% include "partials/csrf_input.html" %}
       <input type="hidden" name="action" value="defend">
       <input type="hidden" name="ids" value="{{ card.id }}">
       <input type="hidden" name="status" value="{{ status }}">
@@ -251,6 +258,7 @@
     </form>
     {% endif %}
     <form method="post" action="/review/act">
+      {% include "partials/csrf_input.html" %}
       <input type="hidden" name="action" value="reopen">
       <input type="hidden" name="ids" value="{{ card.id }}">
       <input type="hidden" name="status" value="{{ status }}">

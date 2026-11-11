@@ -21,6 +21,7 @@
   <h3>{{ selected.title }}</h3>
   <p class="meta">{{ selected.family }} · {{ selected.prompt_id }}@{{ selected.version }} · {{ selected.source }}</p>
   <form method="post" action="/settings/prompts/override">
+    {% include "partials/csrf_input.html" %}
     <input type="hidden" name="prompt_id" value="{{ selected.prompt_id }}">
     <label class="field">System
       <textarea name="system_prompt">{{ selected.system_prompt }}</textarea>
@@ -37,6 +38,7 @@
   <div class="row">
     {% if selected.source == 'override' %}
     <form method="post" action="/settings/prompts/restore">
+      {% include "partials/csrf_input.html" %}
       <input type="hidden" name="prompt_id" value="{{ selected.prompt_id }}">
       <button type="submit">Restore built-in</button>
     </form>
@@ -55,6 +57,7 @@
 <div class="card">
   <h3>Use for a role</h3>
   <form class="row" method="post" action="/settings/prompts/activate">
+    {% include "partials/csrf_input.html" %}
     <label class="field">Role
       <select name="role">
         {% for role in roles %}
@@ -76,6 +79,7 @@
 <div class="card">
   <h3>New prompt</h3>
   <form method="post" action="/settings/prompts/custom">
+    {% include "partials/csrf_input.html" %}
     <div class="row">
       <label class="field">Id
         <input name="prompt_id" required pattern="[a-z][a-z0-9_]*" placeholder="ask_short">

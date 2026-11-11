@@ -3,6 +3,7 @@
 <h1>{{ label('tailor') }}</h1>
 <p class="lede">{{ blurbs.tailor }} Pending cards stay out. Approved cards with no span are listed and not quoted.</p>
 <form method="post" action="/tailor/run">
+  {% include "partials/csrf_input.html" %}
   <label class="field">Posting
     <textarea class="match-spec" name="posting" required placeholder="Paste the posting.">{{ posting_text }}</textarea>
   </label>

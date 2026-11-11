@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sse_starlette.sse import EventSourceResponse
 
 from dossier.jobs import RUNNER
-from dossier.web.context import TEMPLATES, _missing_job
+from dossier.web.context import CSRF_COOKIE, TEMPLATES, _missing_job
 
 router = APIRouter()
 
@@ -65,6 +65,8 @@ async def job_strip(request: Request) -> HTMLResponse:
         {
             "job": job.snapshot() if job else None,
             "busy": RUNNER.busy(),
-            "csrf_token": "",
+            "csrf_token": getattr(request.state, "csrf_token", "")
+            or request.cookies.get(CSRF_COOKIE)
+            or "",
         },
     )

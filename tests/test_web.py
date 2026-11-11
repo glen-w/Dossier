@@ -1096,3 +1096,124 @@ def test_review_bulk_buttons_repeat_below_the_cards(client) -> None:
     page = test_client.get("/review").text
     assert page.count("Approve selected") == 2
     assert page.count('form="bulk" name="action"') == 3
+
+
+def test_review_html_carries_csrf_for_real_clients(tmp_path: Path, monkeypatch) -> None:
+    import httpx
+
+    monkeypatch.setenv("DOSSIER_DATA", str(tmp_path))
+    monkeypatch.setenv("DOSSIER_LLM_PROVIDER", "off")
+    claim = "Pending claim for csrf"
+    corpus = Corpus(tmp_path / "evidence.db")
+    try:
+        corpus.put_card(
+            ClaimCard(
+                id=card_id(claim, ["fixture://csrf"]),
+                claim=claim,
+                citations=["fixture://csrf"],
+                source="applications",
+                status=STATUS_PENDING,
+            )
+        )
+    finally:
+        corpus.close()
+
+    transport = httpx.ASGITransport(app=create_app())
+
+    async def _run() -> None:
+        async with httpx.AsyncClient(
+            transport=transport, base_url="http://127.0.0.1:8766"
+        ) as http:
+            page = await http.get("/review?view=queue&status=pending")
+            assert 'name="csrf_token"' in page.text
+            cookie = page.cookies.get("dossier_csrf", "")
+            assert cookie
+            bad = await http.post(
+                "/review/act",
+                data={"action": "approve", "ids": "nope", "status": "pending"},
+                cookies=page.cookies,
+            )
+            assert bad.status_code == 403
+            ok = await http.post(
+                "/review/act",
+                data={
+                    "action": "approve",
+                    "ids": card_id(claim, ["fixture://csrf"]),
+                    "status": "pending",
+                    "view": "queue",
+                    "offset": "0",
+                    "csrf_token": cookie,
+                },
+                cookies=page.cookies,
+                headers={"Origin": "http://my-mac.local:8766", "Host": "my-mac.local:8766"},
+            )
+            assert ok.status_code == 303
+
+    import asyncio
+
+    asyncio.run(_run())
+
+
+def test_ask_csrf_survives_job_strip_poll(tmp_path: Path, monkeypatch) -> None:
+    import httpx
+
+    monkeypatch.setenv("DOSSIER_DATA", str(tmp_path))
+    monkeypatch.setenv("DOSSIER_LLM_PROVIDER", "off")
+    transport = httpx.ASGITransport(app=create_app())
+
+    async def _run() -> None:
+        async with httpx.AsyncClient(
+            transport=transport, base_url="http://127.0.0.1:8766"
+        ) as http:
+            page = await http.get("/ask")
+            form_tok = page.text.split('name="csrf_token" value="', 1)[1].split('"', 1)[0]
+            for _ in range(4):
+                await http.get(
+                    "/partials/job-strip",
+                    headers={"HX-Request": "true"},
+                    cookies=httpx.Cookies(),
+                )
+            ok = await http.post(
+                "/ask/run",
+                data={
+                    "question": "What is in the locker?",
+                    "csrf_token": form_tok,
+                    "scope_form": "1",
+                },
+            )
+            assert ok.status_code == 303
+
+    import asyncio
+
+    asyncio.run(_run())
+
+
+def test_ask_csrf_allows_cross_site_fetch_metadata(tmp_path: Path, monkeypatch) -> None:
+    import httpx
+
+    monkeypatch.setenv("DOSSIER_DATA", str(tmp_path))
+    monkeypatch.setenv("DOSSIER_LLM_PROVIDER", "off")
+    transport = httpx.ASGITransport(app=create_app())
+
+    async def _run() -> None:
+        async with httpx.AsyncClient(
+            transport=transport, base_url="http://127.0.0.1:8766"
+        ) as http:
+            page = await http.get("/ask")
+            cookie = page.cookies.get("dossier_csrf", "")
+            r = await http.post(
+                "/ask/run",
+                data={"question": "hello", "csrf_token": cookie, "scope_form": "1"},
+                cookies=page.cookies,
+                headers={
+                    "Origin": "http://127.0.0.1:8766",
+                    "Referer": "http://127.0.0.1:8766/ask",
+                    "sec-fetch-site": "cross-site",
+                },
+            )
+            assert r.status_code == 303
+            assert "err=csrf" not in r.headers.get("location", "")
+
+    import asyncio
+
+    asyncio.run(_run())

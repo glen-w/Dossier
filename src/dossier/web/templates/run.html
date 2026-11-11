@@ -3,6 +3,7 @@
 <h1>{{ label('run') }}</h1>
 <p class="lede">Ingest detected sources, extract, then write a brief on this locker.</p>
 <form method="post" action="/run/start">
+  {% include "partials/csrf_input.html" %}
   <button class="primary" type="submit" {% if busy %}disabled{% endif %}>Run</button>
 </form>
 <p class="meta">pack {{ cfg.run_pack }} · effort {{ cfg.effort }}</p>

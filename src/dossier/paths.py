@@ -9,7 +9,7 @@ from pathlib import Path
 DEFAULT_WAREHOUSE = (
     Path.home() / "Documents" / "data_dumps_raw" / "warehouse" / "catalog.duckdb"
 )
-DEFAULT_APPLICATIONS = Path.home() / "Documents" / "job applications"
+DEFAULT_APPLICATIONS = Path.home() / "Documents" / "applications"
 DEFAULT_CURSOR_PROJECTS = Path.home() / ".cursor" / "projects"
 DEFAULT_GROK_BLOBS = (
     Path.home()

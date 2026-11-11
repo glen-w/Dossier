@@ -4,6 +4,7 @@
 <p class="lede">{{ blurbs.extract }} Effort and Settings control whether the model runs after drafts.</p>
 
 <form class="row" method="post" action="/extract/run">
+  {% include "partials/csrf_input.html" %}
   <label class="field">Source
     <select name="source">
       <option value="">all</option>
